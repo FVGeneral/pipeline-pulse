@@ -1,35 +1,29 @@
-# Pipeline::Pulse
+# Testing 101 — GitHub
 
-A fake testing tool for verifying deployment pipeline connections end-to-end.
+A pipeline verification harness branded for ViewPoint Partners. This tool validates that the full GitHub → CI → build → deploy → runtime pipeline is wired up correctly.
 
-**This is not a real monitoring tool.** It's a single-file HTML artifact designed to be pushed through your full dev/CI/CD pipeline to confirm that:
+## What it tests
 
-- Static asset serving works
-- CSS and web fonts load correctly
-- JavaScript executes (canvas animation, async flows, event handlers)
-- DOM mutations render properly
-- Modal/overlay layering behaves
+- Static asset serving end-to-end
+- Google Fonts and CSS load through the pipeline
+- JavaScript execution (canvas animation, async flows, event handlers)
+- DOM mutations and modal layering
+- Animation, scrolling, and interactivity on target environments
 
-## Features
+## Modes
 
-- 8 mock services with simulated latency and probing
-- Live animated oscilloscope signal trace
-- Scrolling timestamped diagnostic log
-- Three test modes:
-  - **Run Full Pulse** — sequential probe of all services
-  - **Quick Ping** — fast check of the first three
-  - **Chaos Mode** — intentionally fails ~45% of checks so you can verify error-state rendering
-- Latency, uptime, and packet counters
-- Hidden easter egg: type `PING` anywhere
+- **Run Full Check** — Sequential probe of all 8 mock services
+- **Quick Ping** — Fast check of the 3 core services
+- **Chaos Mode** — Intentionally fails ~45% of checks to verify error-state rendering
 
-## Usage
+## Brand
 
-Open `index.html` in any modern browser. No build step, no dependencies.
+Built using the ViewPoint Partners brand system: royal blue (#0072da), orange accent (#ed8c00), warm gray (#63666f), and warm black (#202621). Inter is used as a Proxima Nova substitute for web rendering.
 
 ## Deploy
 
-Drop the file anywhere that serves static HTML — S3, Netlify, Vercel, GitHub Pages, an Nginx box, whatever you're testing.
+Open `index.html` in any modern browser. No build step, no dependencies.
 
 ---
 
-Built as a pipeline verification artifact. Once the real tool ships, this can be retired.
+Internal pipeline verification tool — not for production monitoring.

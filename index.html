@@ -3,494 +3,689 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PIPELINE PULSE // v0.0.1-canary</title>
+<title>Testing 101 — GitHub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0a0e0a;
-    --bg-panel: #0f1611;
-    --phosphor: #6eff8c;
-    --phosphor-dim: #3aa653;
-    --phosphor-ghost: #1a4220;
-    --amber: #ffb83d;
-    --red: #ff5a5a;
-    --magenta: #ff5edc;
-    --grid: rgba(110, 255, 140, 0.06);
-    --scan: rgba(110, 255, 140, 0.04);
-    --mono: 'JetBrains Mono', monospace;
-    --crt: 'VT323', monospace;
+    /* ViewPoint Partners brand palette */
+    --royal-blue: #0072da;
+    --royal-blue-dark: #005bb0;
+    --royal-blue-light: #4a9fec;
+    --royal-blue-pale: #e6f1fb;
+    --orange: #ed8c00;
+    --orange-dark: #c87600;
+    --warm-gray: #63666f;
+    --warm-gray-light: #9fa2a9;
+    --warm-gray-lighter: #d8d9dc;
+    --warm-gray-pale: #f2f3f4;
+    --warm-black: #202621;
+    --white: #ffffff;
+
+    /* Semantic */
+    --bg: #ffffff;
+    --bg-soft: #f7f8fa;
+    --border: #e4e6ea;
+    --text: var(--warm-black);
+    --text-muted: var(--warm-gray);
+    --success: #2d8a4e;
+    --success-bg: #e8f5ec;
+    --danger: #c4364c;
+    --danger-bg: #fbeaed;
+    --warning: var(--orange);
+    --warning-bg: #fef3e0;
+
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    --radius: 8px;
+    --radius-sm: 6px;
+    --shadow-sm: 0 1px 2px rgba(32, 38, 33, 0.06);
+    --shadow: 0 4px 12px rgba(32, 38, 33, 0.08);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   html, body {
-    background: var(--bg);
-    color: var(--phosphor);
-    font-family: var(--mono);
-    font-size: 13px;
+    background: var(--bg-soft);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
     min-height: 100vh;
-    overflow-x: hidden;
   }
 
-  body::before {
+  /* HERO BANNER with diagonal brand pattern */
+  .hero {
+    background: var(--royal-blue);
+    color: var(--white);
+    padding: 36px 0 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before,
+  .hero::after {
     content: '';
-    position: fixed;
-    inset: 0;
-    background:
-      linear-gradient(var(--scan) 1px, transparent 1px) 0 0 / 100% 3px,
-      radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.6) 100%);
+    position: absolute;
+    top: -40%;
+    width: 90px;
+    height: 200%;
+    background: rgba(255, 255, 255, 0.08);
+    transform: rotate(20deg);
     pointer-events: none;
-    z-index: 100;
-    animation: flicker 8s infinite;
   }
+  .hero::before { right: 8%; }
+  .hero::after { right: 2%; width: 60px; background: rgba(255, 255, 255, 0.12); }
 
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 32px 32px;
+  .hero-orange-accent {
+    position: absolute;
+    bottom: -30px;
+    left: 4%;
+    width: 80px;
+    height: 140px;
+    background: var(--orange);
+    transform: rotate(20deg) skewY(-10deg);
+    opacity: 0.9;
     pointer-events: none;
-    z-index: 1;
   }
 
-  @keyframes flicker {
-    0%, 95%, 100% { opacity: 1; }
-    96% { opacity: 0.92; }
-    97% { opacity: 1; }
-    98% { opacity: 0.96; }
-  }
-
-  .container {
+  .hero-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 32px;
     position: relative;
     z-index: 2;
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 24px;
-  }
-
-  /* HEADER */
-  header {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 24px;
-    align-items: end;
-    padding: 16px 0 20px;
-    border-bottom: 1px solid var(--phosphor-ghost);
-    margin-bottom: 24px;
-  }
-
-  .logo {
-    font-family: var(--crt);
-    font-size: 56px;
-    line-height: 0.85;
-    letter-spacing: 0.02em;
-    text-shadow: 0 0 12px var(--phosphor), 0 0 2px var(--phosphor);
-  }
-
-  .logo .v { color: var(--amber); text-shadow: 0 0 12px var(--amber); }
-
-  .header-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 11px;
-    color: var(--phosphor-dim);
-    padding-bottom: 6px;
-  }
-
-  .header-meta .row { display: flex; gap: 12px; }
-  .header-meta .label { color: var(--phosphor-ghost); text-transform: uppercase; }
-  .header-meta .val { color: var(--phosphor); }
-
-  .status-pill {
-    border: 1px solid var(--phosphor);
-    padding: 6px 12px;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
     display: flex;
     align-items: center;
-    gap: 8px;
-    background: rgba(110, 255, 140, 0.04);
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
   }
 
-  .status-pill .dot {
-    width: 8px; height: 8px;
-    background: var(--phosphor);
+  .hero-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    margin-bottom: 8px;
+  }
+  .hero-title .orange-bar {
+    display: inline-block;
+    width: 24px;
+    height: 2px;
+    background: var(--orange);
+    margin-right: 10px;
+    vertical-align: middle;
+  }
+  .hero h1 {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .hero h1 .orange { color: var(--orange); }
+  .hero-sub {
+    font-size: 15px;
+    margin-top: 8px;
+    opacity: 0.9;
+    max-width: 560px;
+  }
+
+  .hero-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    backdrop-filter: blur(4px);
+  }
+  .hero-badge .dot {
+    width: 10px; height: 10px;
     border-radius: 50%;
-    box-shadow: 0 0 8px var(--phosphor);
-    animation: pulse 1.6s ease-in-out infinite;
+    background: #6cdb8e;
+    box-shadow: 0 0 0 4px rgba(108, 219, 142, 0.25);
+    animation: pulse 1.8s ease-in-out infinite;
   }
-
   @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.85); }
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
+  .hero-badge .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.85;
+  }
+  .hero-badge .value {
+    font-size: 13px;
+    font-weight: 600;
   }
 
-  /* LAYOUT GRID */
+  /* MAIN */
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 32px 48px;
+  }
+
   .grid {
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
+    grid-template-columns: 1.5fr 1fr;
     gap: 20px;
   }
 
-  .panel {
-    background: var(--bg-panel);
-    border: 1px solid var(--phosphor-ghost);
-    padding: 18px 20px;
-    position: relative;
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
   }
 
-  .panel::before {
-    content: '';
-    position: absolute;
-    top: -1px; left: -1px;
-    width: 14px; height: 14px;
-    border-top: 2px solid var(--phosphor);
-    border-left: 2px solid var(--phosphor);
-  }
-  .panel::after {
-    content: '';
-    position: absolute;
-    bottom: -1px; right: -1px;
-    width: 14px; height: 14px;
-    border-bottom: 2px solid var(--phosphor);
-    border-right: 2px solid var(--phosphor);
-  }
-
-  .panel-title {
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--amber);
-    margin-bottom: 14px;
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
   }
-
-  .panel-title .id {
-    color: var(--phosphor-ghost);
-    font-size: 10px;
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--royal-blue);
   }
-
-  /* DIAGNOSTIC LOG */
-  .log {
-    height: 380px;
-    overflow-y: auto;
-    padding-right: 8px;
+  .card-meta {
     font-size: 12px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card-body {
+    padding: 20px;
+  }
+
+  /* METRICS */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .metric {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .metric .lbl {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .metric .val {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--warm-black);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .metric .unit {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-left: 3px;
+  }
+
+  /* LOG */
+  .log {
+    height: 360px;
+    overflow-y: auto;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+    font-size: 12.5px;
     line-height: 1.7;
   }
-
-  .log::-webkit-scrollbar { width: 6px; }
-  .log::-webkit-scrollbar-track { background: var(--bg); }
-  .log::-webkit-scrollbar-thumb { background: var(--phosphor-ghost); }
+  .log::-webkit-scrollbar { width: 8px; }
+  .log::-webkit-scrollbar-track { background: transparent; }
+  .log::-webkit-scrollbar-thumb { background: var(--warm-gray-lighter); border-radius: 4px; }
 
   .log-line {
     display: grid;
-    grid-template-columns: 80px 24px 1fr;
-    gap: 8px;
-    padding: 2px 0;
-    animation: typeIn 0.18s ease-out;
+    grid-template-columns: 90px 18px 1fr;
+    gap: 10px;
+    padding: 1px 0;
+    animation: slideIn 0.18s ease-out;
   }
+  .log-line .ts { color: var(--warm-gray-light); }
+  .log-line .lvl { color: var(--warm-gray); font-weight: 700; text-align: center; }
+  .log-line.ok .lvl { color: var(--success); }
+  .log-line.err .lvl { color: var(--danger); }
+  .log-line.err .msg { color: var(--danger); }
+  .log-line.warn .lvl { color: var(--orange-dark); }
+  .log-line.warn .msg { color: var(--orange-dark); }
+  .log-line.info .lvl { color: var(--royal-blue); }
+  .log-line .msg { color: var(--text); }
 
-  .log-line .ts { color: var(--phosphor-ghost); }
-  .log-line .lvl { color: var(--amber); text-align: center; }
-  .log-line.ok .lvl { color: var(--phosphor); }
-  .log-line.err .lvl { color: var(--red); }
-  .log-line.err .msg { color: var(--red); }
-  .log-line.info .lvl { color: var(--phosphor-dim); }
-  .log-line.weird .lvl { color: var(--magenta); }
-  .log-line.weird .msg { color: var(--magenta); }
-
-  @keyframes typeIn {
-    from { opacity: 0; transform: translateX(-4px); }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-3px); }
     to { opacity: 1; transform: translateX(0); }
   }
 
+  /* BUTTONS */
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    background: var(--white);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn:hover {
+    border-color: var(--warm-gray-light);
+    background: var(--bg-soft);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn.primary {
+    background: var(--royal-blue);
+    color: var(--white);
+    border-color: var(--royal-blue);
+  }
+  .btn.primary:hover {
+    background: var(--royal-blue-dark);
+    border-color: var(--royal-blue-dark);
+  }
+
+  .btn.accent {
+    background: var(--orange);
+    color: var(--white);
+    border-color: var(--orange);
+  }
+  .btn.accent:hover {
+    background: var(--orange-dark);
+    border-color: var(--orange-dark);
+  }
+
+  .btn.ghost {
+    background: transparent;
+    color: var(--text-muted);
+  }
+
   /* CHECKS */
-  .checks { display: flex; flex-direction: column; gap: 8px; }
+  .checks {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
 
   .check {
     display: grid;
     grid-template-columns: 1fr auto auto;
     gap: 12px;
     align-items: center;
-    padding: 8px 10px;
-    border: 1px solid var(--phosphor-ghost);
-    background: rgba(0,0,0,0.2);
+    padding: 10px 12px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    transition: border-color 0.15s;
+  }
+  .check:hover { border-color: var(--warm-gray-lighter); }
+
+  .check .name {
+    font-weight: 500;
+    color: var(--text);
+  }
+  .check .latency {
     font-size: 12px;
-    transition: background 0.2s;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
   }
 
-  .check:hover { background: rgba(110, 255, 140, 0.04); }
-
-  .check .name { letter-spacing: 0.04em; }
-  .check .latency { color: var(--phosphor-dim); font-size: 11px; font-variant-numeric: tabular-nums; }
-
-  .check .badge {
+  .badge {
     font-size: 10px;
-    padding: 2px 8px;
-    letter-spacing: 0.1em;
-    border: 1px solid;
-  }
-  .check[data-status="pending"] .badge { color: var(--phosphor-ghost); border-color: var(--phosphor-ghost); }
-  .check[data-status="probing"] .badge { color: var(--amber); border-color: var(--amber); animation: pulse 1s infinite; }
-  .check[data-status="ok"] .badge { color: var(--phosphor); border-color: var(--phosphor); background: rgba(110,255,140,0.08); }
-  .check[data-status="warn"] .badge { color: var(--amber); border-color: var(--amber); background: rgba(255,184,61,0.08); }
-  .check[data-status="fail"] .badge { color: var(--red); border-color: var(--red); background: rgba(255,90,90,0.08); }
-
-  /* CONTROLS */
-  .controls {
-    display: flex;
-    gap: 10px;
-    margin-top: 14px;
-    flex-wrap: wrap;
-  }
-
-  .btn {
-    background: transparent;
-    border: 1px solid var(--phosphor);
-    color: var(--phosphor);
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.15em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 4px 9px;
+    border-radius: 4px;
     text-transform: uppercase;
-    padding: 9px 16px;
-    cursor: pointer;
-    transition: all 0.15s;
-    position: relative;
   }
 
-  .btn:hover {
-    background: var(--phosphor);
-    color: var(--bg);
-    box-shadow: 0 0 14px var(--phosphor);
+  .check[data-status="pending"] .badge {
+    background: var(--warm-gray-pale);
+    color: var(--warm-gray);
+  }
+  .check[data-status="probing"] .badge {
+    background: var(--royal-blue-pale);
+    color: var(--royal-blue);
+    animation: pulseBadge 1.2s ease-in-out infinite;
+  }
+  .check[data-status="ok"] .badge {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+  .check[data-status="warn"] .badge {
+    background: var(--warning-bg);
+    color: var(--orange-dark);
+  }
+  .check[data-status="fail"] .badge {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+  @keyframes pulseBadge {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
   }
 
-  .btn:active { transform: translateY(1px); }
-
-  .btn.primary {
-    border-color: var(--amber);
-    color: var(--amber);
+  /* CHART */
+  .chart-wrap {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 16px;
+    height: 130px;
   }
-  .btn.primary:hover {
-    background: var(--amber);
-    color: var(--bg);
-    box-shadow: 0 0 14px var(--amber);
-  }
-
-  .btn.danger {
-    border-color: var(--red);
-    color: var(--red);
-  }
-  .btn.danger:hover {
-    background: var(--red);
-    color: var(--bg);
-    box-shadow: 0 0 14px var(--red);
-  }
-
-  /* SIGNAL */
-  .signal-wrap {
-    height: 140px;
-    border: 1px solid var(--phosphor-ghost);
-    background:
-      linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)),
-      repeating-linear-gradient(0deg, transparent, transparent 19px, rgba(110,255,140,0.07) 19px, rgba(110,255,140,0.07) 20px),
-      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(110,255,140,0.07) 39px, rgba(110,255,140,0.07) 40px);
-    position: relative;
-    margin-bottom: 14px;
-  }
-
   #signal { width: 100%; height: 100%; display: block; }
 
-  /* METRICS */
-  .metrics {
+  /* SUMMARY ROW */
+  .summary {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
+    margin-bottom: 14px;
   }
-
-  .metric {
-    border: 1px solid var(--phosphor-ghost);
+  .summary-item {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     padding: 10px 12px;
-    background: rgba(0,0,0,0.2);
+    text-align: center;
   }
-
-  .metric .lbl {
-    font-size: 9px;
-    letter-spacing: 0.18em;
-    color: var(--phosphor-ghost);
-    text-transform: uppercase;
+  .summary-item .num {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
     margin-bottom: 4px;
   }
-  .metric .val {
-    font-family: var(--crt);
-    font-size: 28px;
-    line-height: 1;
-    color: var(--phosphor);
-    text-shadow: 0 0 6px var(--phosphor);
-    font-variant-numeric: tabular-nums;
-  }
-  .metric .unit { font-size: 11px; color: var(--phosphor-dim); margin-left: 4px; font-family: var(--mono); }
-
-  /* ASCII ART */
-  .ascii {
+  .summary-item .lbl {
     font-size: 10px;
-    line-height: 1.1;
-    color: var(--phosphor-ghost);
-    white-space: pre;
-    margin-top: 16px;
-    text-align: center;
-    user-select: none;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
   }
+  .summary-item.ok .num { color: var(--success); }
+  .summary-item.warn .num { color: var(--orange-dark); }
+  .summary-item.fail .num { color: var(--danger); }
 
   /* FOOTER */
   footer {
-    margin-top: 24px;
-    padding-top: 16px;
-    border-top: 1px solid var(--phosphor-ghost);
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 24px 32px 32px;
+    border-top: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
-    font-size: 10px;
-    color: var(--phosphor-ghost);
-    letter-spacing: 0.08em;
+    align-items: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
-
-  footer .blink { animation: blinkit 1.2s steps(2) infinite; }
-  @keyframes blinkit { 50% { opacity: 0; } }
+  footer .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+  footer .brand .dot-orange {
+    width: 6px; height: 6px;
+    background: var(--orange);
+    border-radius: 50%;
+  }
+  footer .disclaimer {
+    color: var(--warm-gray-light);
+  }
 
   /* MODAL */
   .modal-bg {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.85);
+    background: rgba(32, 38, 33, 0.55);
+    backdrop-filter: blur(4px);
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 200;
+    z-index: 100;
+    padding: 24px;
   }
-  .modal-bg.show { display: flex; }
+  .modal-bg.show { display: flex; animation: fadeIn 0.2s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
   .modal {
-    border: 1px solid var(--magenta);
-    background: var(--bg-panel);
-    padding: 32px 40px;
-    max-width: 480px;
-    box-shadow: 0 0 40px rgba(255,94,220,0.3);
-    text-align: center;
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 0;
+    max-width: 460px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(32, 38, 33, 0.25);
+    overflow: hidden;
+    animation: slideUp 0.25s ease-out;
   }
-  .modal h2 {
-    font-family: var(--crt);
-    font-size: 36px;
-    color: var(--magenta);
-    text-shadow: 0 0 10px var(--magenta);
-    margin-bottom: 12px;
-    letter-spacing: 0.04em;
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
   }
-  .modal p {
-    color: var(--phosphor);
-    font-size: 13px;
+  .modal-head {
+    background: var(--royal-blue);
+    color: var(--white);
+    padding: 24px 28px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .modal-head::after {
+    content: '';
+    position: absolute;
+    top: -20%;
+    right: -10%;
+    width: 50px;
+    height: 200%;
+    background: rgba(255, 255, 255, 0.08);
+    transform: rotate(20deg);
+  }
+  .modal-head .check-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--orange);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    font-size: 22px;
+    color: var(--white);
+    font-weight: 700;
+  }
+  .modal-head h2 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .modal-body {
+    padding: 22px 28px 24px;
+  }
+  .modal-body p {
+    color: var(--text);
+    font-size: 14px;
     line-height: 1.6;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
 
-  @media (max-width: 880px) {
+  /* RESPONSIVE */
+  @media (max-width: 920px) {
     .grid { grid-template-columns: 1fr; }
-    .logo { font-size: 38px; }
-    header { grid-template-columns: 1fr; gap: 12px; }
-    .metrics { grid-template-columns: repeat(3, 1fr); }
+    .hero h1 { font-size: 26px; }
+    .hero-inner { flex-direction: column; align-items: flex-start; }
+    main { padding: 20px 20px 32px; }
+    .hero-inner { padding: 0 20px; }
+    footer { padding: 20px; flex-direction: column; align-items: flex-start; }
   }
 </style>
 </head>
 <body>
 
-<div class="container">
-
-  <header>
-    <div class="logo">PIPELINE<span class="v">::</span>PULSE</div>
-    <div class="header-meta">
-      <div class="row"><span class="label">BUILD</span><span class="val">0.0.1-canary</span></div>
-      <div class="row"><span class="label">NODE</span><span class="val">dev-rtp-04</span></div>
-      <div class="row"><span class="label">SESSION</span><span class="val" id="session-id">—</span></div>
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-orange-accent"></div>
+  <div class="hero-inner">
+    <div>
+      <div class="hero-title"><span class="orange-bar"></span>Testing 101</div>
+      <h1>GitHub Pipeline <span class="orange">Verification</span></h1>
+      <p class="hero-sub">A diagnostic harness for validating end-to-end connections — repo, CI, build, deploy, and runtime — across the dev pipeline.</p>
     </div>
-    <div class="status-pill"><span class="dot"></span><span id="overall-status">SYSTEM NOMINAL</span></div>
-  </header>
+    <div class="hero-badge">
+      <div class="dot"></div>
+      <div>
+        <div class="label">Session</div>
+        <div class="value" id="session-id">—</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN -->
+<main>
 
   <div class="grid">
 
     <!-- LEFT: LOG -->
-    <div class="panel">
-      <div class="panel-title">
-        <span>◊ DIAGNOSTIC TRACE</span>
-        <span class="id">stream://logs/01</span>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Diagnostic Trace</div>
+        <div class="card-meta" id="log-meta">stream/logs</div>
       </div>
-      <div class="log" id="log"></div>
-      <div class="controls">
-        <button class="btn primary" id="run-btn">▶ RUN FULL PULSE</button>
-        <button class="btn" id="quick-btn">⚡ QUICK PING</button>
-        <button class="btn" id="chaos-btn">☢ CHAOS MODE</button>
-        <button class="btn danger" id="clear-btn">⨯ CLEAR</button>
+      <div class="card-body">
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="lbl">Latency</div>
+            <div class="val"><span id="m-lat">—</span><span class="unit">ms</span></div>
+          </div>
+          <div class="metric">
+            <div class="lbl">Uptime</div>
+            <div class="val" id="m-up">00:00</div>
+          </div>
+          <div class="metric">
+            <div class="lbl">Packets</div>
+            <div class="val" id="m-pkt">0</div>
+          </div>
+        </div>
+
+        <div class="log" id="log"></div>
+
+        <div class="controls">
+          <button class="btn primary" id="run-btn">Run Full Check</button>
+          <button class="btn accent" id="quick-btn">Quick Ping</button>
+          <button class="btn" id="chaos-btn">Chaos Mode</button>
+          <button class="btn ghost" id="clear-btn">Clear</button>
+        </div>
       </div>
     </div>
 
-    <!-- RIGHT: CHECKS + SIGNAL -->
-    <div class="panel">
-      <div class="panel-title">
-        <span>◊ CONNECTION MATRIX</span>
-        <span class="id" id="check-count">0 / 8 OK</span>
+    <!-- RIGHT: CHECKS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Connection Matrix</div>
+        <div class="card-meta" id="check-count">0 / 8 verified</div>
       </div>
+      <div class="card-body">
 
-      <div class="signal-wrap">
-        <canvas id="signal"></canvas>
+        <div class="chart-wrap">
+          <canvas id="signal"></canvas>
+        </div>
+
+        <div class="summary">
+          <div class="summary-item ok"><div class="num" id="sum-ok">0</div><div class="lbl">Healthy</div></div>
+          <div class="summary-item warn"><div class="num" id="sum-warn">0</div><div class="lbl">Degraded</div></div>
+          <div class="summary-item fail"><div class="num" id="sum-fail">0</div><div class="lbl">Failed</div></div>
+        </div>
+
+        <div class="checks" id="checks"></div>
+
       </div>
-
-      <div class="metrics">
-        <div class="metric"><div class="lbl">LATENCY</div><div class="val"><span id="m-lat">—</span><span class="unit">ms</span></div></div>
-        <div class="metric"><div class="lbl">UPTIME</div><div class="val"><span id="m-up">00:00</span></div></div>
-        <div class="metric"><div class="lbl">PACKETS</div><div class="val"><span id="m-pkt">0</span></div></div>
-      </div>
-
-      <div class="checks" id="checks" style="margin-top:14px"></div>
     </div>
 
   </div>
 
-  <footer>
-    <span>© FAKE-CO INDUSTRIES // NOT A REAL TOOL // FOR PIPELINE VERIFICATION ONLY</span>
-    <span class="blink">█ READY</span>
-  </footer>
+</main>
 
-</div>
+<footer>
+  <div class="brand">
+    <span class="dot-orange"></span>
+    Testing 101 — GitHub
+  </div>
+  <div class="disclaimer">Internal pipeline verification tool — not for production monitoring</div>
+</footer>
 
+<!-- SUCCESS MODAL -->
 <div class="modal-bg" id="modal">
   <div class="modal">
-    <h2>★ ALL SYSTEMS GO ★</h2>
-    <p id="modal-msg">If you can see this, the deployment pipeline, asset bundling, and DOM rendering are all functioning. Tell the team this thing actually shipped.</p>
-    <button class="btn" onclick="document.getElementById('modal').classList.remove('show')">ACKNOWLEDGE</button>
+    <div class="modal-head">
+      <div class="check-icon">✓</div>
+      <h2>All Systems Verified</h2>
+    </div>
+    <div class="modal-body">
+      <p id="modal-msg">If you can see this, the deployment pipeline, asset bundling, and runtime rendering are all functioning end-to-end.</p>
+      <button class="btn primary" style="width:100%;justify-content:center" onclick="document.getElementById('modal').classList.remove('show')">Acknowledge</button>
+    </div>
   </div>
 </div>
 
 <script>
-  // ------- INIT -------
+  // ---------- INIT ----------
   const sessionId = Math.random().toString(36).slice(2, 10).toUpperCase();
   document.getElementById('session-id').textContent = sessionId;
 
   const services = [
-    { id: 'auth-svc',     name: 'AUTH-SERVICE',     base: 42 },
-    { id: 'db-primary',   name: 'DB-PRIMARY',       base: 18 },
-    { id: 'db-replica',   name: 'DB-REPLICA-EAST',  base: 67 },
-    { id: 'cache-redis',  name: 'CACHE-LAYER',      base: 4  },
-    { id: 'queue-msg',    name: 'MESSAGE-QUEUE',    base: 22 },
-    { id: 'cdn-edge',     name: 'CDN-EDGE',         base: 11 },
-    { id: 'webhook-out',  name: 'WEBHOOK-EGRESS',   base: 89 },
-    { id: 'flux-cap',     name: 'FLUX-CAPACITOR',   base: 121 },
+    { id: 'auth-svc',     name: 'Authentication Service',  base: 42 },
+    { id: 'db-primary',   name: 'Database — Primary',      base: 18 },
+    { id: 'db-replica',   name: 'Database — Replica East', base: 67 },
+    { id: 'cache-redis',  name: 'Cache Layer',             base: 4  },
+    { id: 'queue-msg',    name: 'Message Queue',           base: 22 },
+    { id: 'cdn-edge',     name: 'CDN Edge Nodes',          base: 11 },
+    { id: 'webhook-out',  name: 'Webhook Egress',          base: 89 },
+    { id: 'github-api',   name: 'GitHub API',              base: 76 },
   ];
 
   const checksEl = document.getElementById('checks');
@@ -500,14 +695,14 @@
     row.dataset.status = 'pending';
     row.dataset.id = s.id;
     row.innerHTML = `
-      <span class="name">▸ ${s.name}</span>
+      <span class="name">${s.name}</span>
       <span class="latency">— ms</span>
-      <span class="badge">PENDING</span>
+      <span class="badge">Pending</span>
     `;
     checksEl.appendChild(row);
   });
 
-  // ------- LOG -------
+  // ---------- LOG ----------
   const logEl = document.getElementById('log');
   const ts = () => {
     const d = new Date();
@@ -516,21 +711,19 @@
   const log = (msg, level = 'info') => {
     const line = document.createElement('div');
     line.className = `log-line ${level}`;
-    const lvlChar = { info: '·', ok: '✓', err: '✗', warn: '!', weird: '◈' }[level] || '·';
+    const lvlChar = { info: '›', ok: '✓', err: '✗', warn: '!' }[level] || '›';
     line.innerHTML = `<span class="ts">${ts()}</span><span class="lvl">${lvlChar}</span><span class="msg">${msg}</span>`;
     logEl.appendChild(line);
     logEl.scrollTop = logEl.scrollHeight;
   };
 
-  // Boot sequence
-  log('boot sequence initiated', 'info');
-  log(`session ${sessionId} acquired`, 'ok');
-  log('awaiting operator command...', 'info');
+  log('System initialized', 'info');
+  log(`Session ${sessionId} established`, 'ok');
+  log('Awaiting operator command', 'info');
 
-  // ------- METRICS -------
+  // ---------- METRICS ----------
   let packetCount = 0;
-  let startTime = Date.now();
-  let lastLatency = 0;
+  const startTime = Date.now();
 
   setInterval(() => {
     const s = Math.floor((Date.now() - startTime) / 1000);
@@ -541,12 +734,11 @@
 
   const updateMetrics = (lat) => {
     packetCount++;
-    lastLatency = lat;
     document.getElementById('m-lat').textContent = lat;
     document.getElementById('m-pkt').textContent = packetCount;
   };
 
-  // ------- SIGNAL CANVAS -------
+  // ---------- SIGNAL CHART ----------
   const canvas = document.getElementById('signal');
   const ctx = canvas.getContext('2d');
   let signalData = new Array(120).fill(0.5);
@@ -558,19 +750,48 @@
     ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
   };
   resizeCanvas();
-  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('resize', () => {
+    canvas.width = canvas.width;
+    resizeCanvas();
+  });
 
-  let signalAmp = 0.15;
+  let signalAmp = 0.12;
   const drawSignal = () => {
     const w = canvas.width / window.devicePixelRatio;
     const h = canvas.height / window.devicePixelRatio;
     ctx.clearRect(0, 0, w, h);
 
-    // Glow trace
-    ctx.strokeStyle = '#6eff8c';
-    ctx.lineWidth = 1.5;
-    ctx.shadowColor = '#6eff8c';
-    ctx.shadowBlur = 8;
+    // Subtle gridlines
+    ctx.strokeStyle = '#e4e6ea';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) {
+      const y = (h / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Area fill
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, 'rgba(0, 114, 218, 0.18)');
+    grad.addColorStop(1, 'rgba(0, 114, 218, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    signalData.forEach((v, i) => {
+      const x = (i / (signalData.length - 1)) * w;
+      const y = h / 2 + (v - 0.5) * h * 0.7;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Trace line
+    ctx.strokeStyle = '#0072da';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
     ctx.beginPath();
     signalData.forEach((v, i) => {
       const x = (i / (signalData.length - 1)) * w;
@@ -578,168 +799,162 @@
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
     ctx.stroke();
-    ctx.shadowBlur = 0;
-
-    // Center line
-    ctx.strokeStyle = 'rgba(58, 166, 83, 0.3)';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([3, 5]);
-    ctx.beginPath();
-    ctx.moveTo(0, h / 2);
-    ctx.lineTo(w, h / 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
   };
 
   setInterval(() => {
     signalData.shift();
     const noise = (Math.random() - 0.5) * signalAmp;
-    const wave = Math.sin(Date.now() / 200) * 0.08;
-    signalData.push(0.5 + noise + wave);
+    const wave = Math.sin(Date.now() / 220) * 0.06;
+    signalData.push(Math.max(0.1, Math.min(0.9, 0.5 + noise + wave)));
     drawSignal();
   }, 50);
 
-  // ------- ACTIONS -------
+  // ---------- ACTIONS ----------
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const rand = (min, max) => Math.floor(Math.random() * (max - min) + min);
 
-  const updateCheckCount = () => {
+  const updateSummary = () => {
     const ok = document.querySelectorAll('.check[data-status="ok"]').length;
-    document.getElementById('check-count').textContent = `${ok} / ${services.length} OK`;
+    const warn = document.querySelectorAll('.check[data-status="warn"]').length;
+    const fail = document.querySelectorAll('.check[data-status="fail"]').length;
+    document.getElementById('sum-ok').textContent = ok;
+    document.getElementById('sum-warn').textContent = warn;
+    document.getElementById('sum-fail').textContent = fail;
+    document.getElementById('check-count').textContent = `${ok} / ${services.length} verified`;
   };
 
   const probeService = async (svc, isChaos = false) => {
     const row = document.querySelector(`.check[data-id="${svc.id}"]`);
     row.dataset.status = 'probing';
-    row.querySelector('.badge').textContent = 'PROBING';
+    row.querySelector('.badge').textContent = 'Probing';
     row.querySelector('.latency').textContent = '... ms';
 
-    log(`→ probing ${svc.name}`, 'info');
-    signalAmp = 0.4;
+    log(`Probing ${svc.name}`, 'info');
+    signalAmp = 0.35;
     await sleep(rand(180, 520));
 
-    let lat = svc.base + rand(-8, 22);
+    let lat;
     let outcome;
 
     if (isChaos && Math.random() < 0.45) {
       outcome = Math.random() < 0.5 ? 'fail' : 'warn';
-    } else if (svc.id === 'flux-cap') {
-      outcome = Math.random() < 0.7 ? 'warn' : 'ok';
     } else {
       outcome = Math.random() < 0.92 ? 'ok' : 'warn';
     }
 
     if (outcome === 'fail') {
       lat = rand(2000, 5000);
-      row.querySelector('.badge').textContent = 'FAIL';
-      log(`✗ ${svc.name} unreachable :: timeout after ${lat}ms`, 'err');
+      row.querySelector('.badge').textContent = 'Failed';
+      log(`${svc.name} unreachable — timeout after ${lat}ms`, 'err');
     } else if (outcome === 'warn') {
       lat = svc.base + rand(40, 120);
-      row.querySelector('.badge').textContent = 'DEGRADED';
-      log(`! ${svc.name} responded slow :: ${lat}ms`, 'warn');
+      row.querySelector('.badge').textContent = 'Degraded';
+      log(`${svc.name} responded slowly — ${lat}ms`, 'warn');
     } else {
-      row.querySelector('.badge').textContent = 'OK';
-      log(`✓ ${svc.name} :: ${lat}ms`, 'ok');
+      lat = svc.base + rand(-8, 22);
+      row.querySelector('.badge').textContent = 'Healthy';
+      log(`${svc.name} healthy — ${lat}ms`, 'ok');
     }
 
     row.dataset.status = outcome;
     row.querySelector('.latency').textContent = `${lat} ms`;
     updateMetrics(lat);
-    updateCheckCount();
-    signalAmp = 0.15;
+    updateSummary();
+    signalAmp = 0.12;
   };
 
   const resetChecks = () => {
     document.querySelectorAll('.check').forEach(r => {
       r.dataset.status = 'pending';
-      r.querySelector('.badge').textContent = 'PENDING';
+      r.querySelector('.badge').textContent = 'Pending';
       r.querySelector('.latency').textContent = '— ms';
     });
-    updateCheckCount();
+    updateSummary();
   };
 
   let running = false;
+  const setButtons = (disabled) => {
+    document.getElementById('run-btn').disabled = disabled;
+    document.getElementById('quick-btn').disabled = disabled;
+    document.getElementById('chaos-btn').disabled = disabled;
+  };
+
   const runFull = async (isChaos = false) => {
     if (running) return;
     running = true;
+    setButtons(true);
     resetChecks();
-    log(isChaos ? '☢ chaos mode engaged // expect anomalies' : 'initiating full pulse check', isChaos ? 'weird' : 'info');
-    document.getElementById('overall-status').textContent = 'PROBING...';
+    log(isChaos ? 'Chaos mode engaged — expect anomalies' : 'Initiating full pipeline check', 'info');
 
     for (const svc of services) {
       await probeService(svc, isChaos);
-      await sleep(120);
+      await sleep(100);
     }
 
     const failed = document.querySelectorAll('.check[data-status="fail"]').length;
     const warned = document.querySelectorAll('.check[data-status="warn"]').length;
     const okCount = services.length - failed - warned;
 
-    let summary, statusLevel;
     if (failed === 0 && warned === 0) {
-      summary = 'ALL SYSTEMS GO';
-      statusLevel = 'ok';
-      log(`✓ pulse complete :: ${okCount}/${services.length} green`, 'ok');
+      log(`Check complete — all ${okCount} services healthy`, 'ok');
       showSuccessModal();
     } else if (failed === 0) {
-      summary = 'DEGRADED';
-      statusLevel = 'warn';
-      log(`! pulse complete :: ${warned} services degraded`, 'warn');
+      log(`Check complete — ${warned} service(s) degraded`, 'warn');
     } else {
-      summary = 'FAILURES DETECTED';
-      statusLevel = 'err';
-      log(`✗ pulse complete :: ${failed} failures, ${warned} degraded`, 'err');
+      log(`Check complete — ${failed} failure(s), ${warned} degraded`, 'err');
     }
 
-    document.getElementById('overall-status').textContent = summary;
+    setButtons(false);
     running = false;
   };
 
   const quickPing = async () => {
     if (running) return;
     running = true;
-    log('⚡ quick ping :: probing first 3 services', 'info');
+    setButtons(true);
+    log('Quick ping — checking 3 core services', 'info');
     for (const svc of services.slice(0, 3)) {
       await probeService(svc, false);
       await sleep(80);
     }
-    log('⚡ quick ping complete', 'ok');
+    log('Quick ping complete', 'ok');
+    setButtons(false);
     running = false;
   };
 
   const showSuccessModal = () => {
-    const msg = [
-      "If you can see this, the deployment pipeline, asset bundling, and DOM rendering are all functioning. Tell the team this thing actually shipped.",
-      "Pipeline confirmed end-to-end. Now go merge something before someone notices you're testing with a fake tool.",
-      "Eight green lights, zero red flags. The plumbing works. Time to build the real thing.",
-      "Every check passed. Either your infrastructure is solid or this tool is lying. (It's not lying. Probably.)",
+    const messages = [
+      "If you can see this, the deployment pipeline, asset bundling, and runtime rendering are all functioning end-to-end.",
+      "Pipeline confirmed. Repo, build, deploy, and runtime are all wired up correctly. Ready to ship real work.",
+      "Eight green lights across the board. The plumbing works — time to build the real application.",
+      "Every check passed. Either your infrastructure is solid, or this tool is being generous. (It's the first one.)",
     ];
-    document.getElementById('modal-msg').textContent = msg[rand(0, msg.length)];
+    document.getElementById('modal-msg').textContent = messages[rand(0, messages.length)];
     document.getElementById('modal').classList.add('show');
   };
 
-  // ------- WIRE UP -------
+  // ---------- WIRE UP ----------
   document.getElementById('run-btn').addEventListener('click', () => runFull(false));
   document.getElementById('quick-btn').addEventListener('click', quickPing);
   document.getElementById('chaos-btn').addEventListener('click', () => runFull(true));
   document.getElementById('clear-btn').addEventListener('click', () => {
     logEl.innerHTML = '';
-    log('log cleared by operator', 'info');
+    log('Log cleared', 'info');
     resetChecks();
-    document.getElementById('overall-status').textContent = 'SYSTEM NOMINAL';
   });
 
-  // Konami-ish easter egg: type "PING" anywhere
+  // Easter egg
   let buffer = '';
   window.addEventListener('keydown', (e) => {
     buffer = (buffer + e.key.toUpperCase()).slice(-4);
     if (buffer === 'PING') {
-      log('◈ secret command :: PING acknowledged', 'weird');
-      log('◈ the developer who built this says hi', 'weird');
+      log('Secret command received', 'ok');
+      log(`Built by Ally — session ${sessionId}`, 'info');
       buffer = '';
     }
   });
 
+  updateSummary();
 </script>
 
 </body>
