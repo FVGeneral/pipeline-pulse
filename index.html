@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIPELINE PULSE // v0.0.1-canary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e0a;
+    --bg-panel: #0f1611;
+    --phosphor: #6eff8c;
+    --phosphor-dim: #3aa653;
+    --phosphor-ghost: #1a4220;
+    --amber: #ffb83d;
+    --red: #ff5a5a;
+    --magenta: #ff5edc;
+    --grid: rgba(110, 255, 140, 0.06);
+    --scan: rgba(110, 255, 140, 0.04);
+    --mono: 'JetBrains Mono', monospace;
+    --crt: 'VT323', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--phosphor);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      linear-gradient(var(--scan) 1px, transparent 1px) 0 0 / 100% 3px,
+      radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.6) 100%);
+    pointer-events: none;
+    z-index: 100;
+    animation: flicker 8s infinite;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  @keyframes flicker {
+    0%, 95%, 100% { opacity: 1; }
+    96% { opacity: 0.92; }
+    97% { opacity: 1; }
+    98% { opacity: 0.96; }
+  }
+
+  .container {
+    position: relative;
+    z-index: 2;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  /* HEADER */
+  header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 24px;
+    align-items: end;
+    padding: 16px 0 20px;
+    border-bottom: 1px solid var(--phosphor-ghost);
+    margin-bottom: 24px;
+  }
+
+  .logo {
+    font-family: var(--crt);
+    font-size: 56px;
+    line-height: 0.85;
+    letter-spacing: 0.02em;
+    text-shadow: 0 0 12px var(--phosphor), 0 0 2px var(--phosphor);
+  }
+
+  .logo .v { color: var(--amber); text-shadow: 0 0 12px var(--amber); }
+
+  .header-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--phosphor-dim);
+    padding-bottom: 6px;
+  }
+
+  .header-meta .row { display: flex; gap: 12px; }
+  .header-meta .label { color: var(--phosphor-ghost); text-transform: uppercase; }
+  .header-meta .val { color: var(--phosphor); }
+
+  .status-pill {
+    border: 1px solid var(--phosphor);
+    padding: 6px 12px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(110, 255, 140, 0.04);
+  }
+
+  .status-pill .dot {
+    width: 8px; height: 8px;
+    background: var(--phosphor);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--phosphor);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+  }
+
+  /* LAYOUT GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--phosphor-ghost);
+    padding: 18px 20px;
+    position: relative;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px;
+    width: 14px; height: 14px;
+    border-top: 2px solid var(--phosphor);
+    border-left: 2px solid var(--phosphor);
+  }
+  .panel::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; right: -1px;
+    width: 14px; height: 14px;
+    border-bottom: 2px solid var(--phosphor);
+    border-right: 2px solid var(--phosphor);
+  }
+
+  .panel-title {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .panel-title .id {
+    color: var(--phosphor-ghost);
+    font-size: 10px;
+  }
+
+  /* DIAGNOSTIC LOG */
+  .log {
+    height: 380px;
+    overflow-y: auto;
+    padding-right: 8px;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .log::-webkit-scrollbar { width: 6px; }
+  .log::-webkit-scrollbar-track { background: var(--bg); }
+  .log::-webkit-scrollbar-thumb { background: var(--phosphor-ghost); }
+
+  .log-line {
+    display: grid;
+    grid-template-columns: 80px 24px 1fr;
+    gap: 8px;
+    padding: 2px 0;
+    animation: typeIn 0.18s ease-out;
+  }
+
+  .log-line .ts { color: var(--phosphor-ghost); }
+  .log-line .lvl { color: var(--amber); text-align: center; }
+  .log-line.ok .lvl { color: var(--phosphor); }
+  .log-line.err .lvl { color: var(--red); }
+  .log-line.err .msg { color: var(--red); }
+  .log-line.info .lvl { color: var(--phosphor-dim); }
+  .log-line.weird .lvl { color: var(--magenta); }
+  .log-line.weird .msg { color: var(--magenta); }
+
+  @keyframes typeIn {
+    from { opacity: 0; transform: translateX(-4px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* CHECKS */
+  .checks { display: flex; flex-direction: column; gap: 8px; }
+
+  .check {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 10px;
+    border: 1px solid var(--phosphor-ghost);
+    background: rgba(0,0,0,0.2);
+    font-size: 12px;
+    transition: background 0.2s;
+  }
+
+  .check:hover { background: rgba(110, 255, 140, 0.04); }
+
+  .check .name { letter-spacing: 0.04em; }
+  .check .latency { color: var(--phosphor-dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+  .check .badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    letter-spacing: 0.1em;
+    border: 1px solid;
+  }
+  .check[data-status="pending"] .badge { color: var(--phosphor-ghost); border-color: var(--phosphor-ghost); }
+  .check[data-status="probing"] .badge { color: var(--amber); border-color: var(--amber); animation: pulse 1s infinite; }
+  .check[data-status="ok"] .badge { color: var(--phosphor); border-color: var(--phosphor); background: rgba(110,255,140,0.08); }
+  .check[data-status="warn"] .badge { color: var(--amber); border-color: var(--amber); background: rgba(255,184,61,0.08); }
+  .check[data-status="fail"] .badge { color: var(--red); border-color: var(--red); background: rgba(255,90,90,0.08); }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    background: transparent;
+    border: 1px solid var(--phosphor);
+    color: var(--phosphor);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 9px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .btn:hover {
+    background: var(--phosphor);
+    color: var(--bg);
+    box-shadow: 0 0 14px var(--phosphor);
+  }
+
+  .btn:active { transform: translateY(1px); }
+
+  .btn.primary {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .btn.primary:hover {
+    background: var(--amber);
+    color: var(--bg);
+    box-shadow: 0 0 14px var(--amber);
+  }
+
+  .btn.danger {
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .btn.danger:hover {
+    background: var(--red);
+    color: var(--bg);
+    box-shadow: 0 0 14px var(--red);
+  }
+
+  /* SIGNAL */
+  .signal-wrap {
+    height: 140px;
+    border: 1px solid var(--phosphor-ghost);
+    background:
+      linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)),
+      repeating-linear-gradient(0deg, transparent, transparent 19px, rgba(110,255,140,0.07) 19px, rgba(110,255,140,0.07) 20px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(110,255,140,0.07) 39px, rgba(110,255,140,0.07) 40px);
+    position: relative;
+    margin-bottom: 14px;
+  }
+
+  #signal { width: 100%; height: 100%; display: block; }
+
+  /* METRICS */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .metric {
+    border: 1px solid var(--phosphor-ghost);
+    padding: 10px 12px;
+    background: rgba(0,0,0,0.2);
+  }
+
+  .metric .lbl {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--phosphor-ghost);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .metric .val {
+    font-family: var(--crt);
+    font-size: 28px;
+    line-height: 1;
+    color: var(--phosphor);
+    text-shadow: 0 0 6px var(--phosphor);
+    font-variant-numeric: tabular-nums;
+  }
+  .metric .unit { font-size: 11px; color: var(--phosphor-dim); margin-left: 4px; font-family: var(--mono); }
+
+  /* ASCII ART */
+  .ascii {
+    font-size: 10px;
+    line-height: 1.1;
+    color: var(--phosphor-ghost);
+    white-space: pre;
+    margin-top: 16px;
+    text-align: center;
+    user-select: none;
+  }
+
+  /* FOOTER */
+  footer {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--phosphor-ghost);
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--phosphor-ghost);
+    letter-spacing: 0.08em;
+  }
+
+  footer .blink { animation: blinkit 1.2s steps(2) infinite; }
+  @keyframes blinkit { 50% { opacity: 0; } }
+
+  /* MODAL */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    border: 1px solid var(--magenta);
+    background: var(--bg-panel);
+    padding: 32px 40px;
+    max-width: 480px;
+    box-shadow: 0 0 40px rgba(255,94,220,0.3);
+    text-align: center;
+  }
+  .modal h2 {
+    font-family: var(--crt);
+    font-size: 36px;
+    color: var(--magenta);
+    text-shadow: 0 0 10px var(--magenta);
+    margin-bottom: 12px;
+    letter-spacing: 0.04em;
+  }
+  .modal p {
+    color: var(--phosphor);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 880px) {
+    .grid { grid-template-columns: 1fr; }
+    .logo { font-size: 38px; }
+    header { grid-template-columns: 1fr; gap: 12px; }
+    .metrics { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="logo">PIPELINE<span class="v">::</span>PULSE</div>
+    <div class="header-meta">
+      <div class="row"><span class="label">BUILD</span><span class="val">0.0.1-canary</span></div>
+      <div class="row"><span class="label">NODE</span><span class="val">dev-rtp-04</span></div>
+      <div class="row"><span class="label">SESSION</span><span class="val" id="session-id">—</span></div>
+    </div>
+    <div class="status-pill"><span class="dot"></span><span id="overall-status">SYSTEM NOMINAL</span></div>
+  </header>
+
+  <div class="grid">
+
+    <!-- LEFT: LOG -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>◊ DIAGNOSTIC TRACE</span>
+        <span class="id">stream://logs/01</span>
+      </div>
+      <div class="log" id="log"></div>
+      <div class="controls">
+        <button class="btn primary" id="run-btn">▶ RUN FULL PULSE</button>
+        <button class="btn" id="quick-btn">⚡ QUICK PING</button>
+        <button class="btn" id="chaos-btn">☢ CHAOS MODE</button>
+        <button class="btn danger" id="clear-btn">⨯ CLEAR</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: CHECKS + SIGNAL -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>◊ CONNECTION MATRIX</span>
+        <span class="id" id="check-count">0 / 8 OK</span>
+      </div>
+
+      <div class="signal-wrap">
+        <canvas id="signal"></canvas>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><div class="lbl">LATENCY</div><div class="val"><span id="m-lat">—</span><span class="unit">ms</span></div></div>
+        <div class="metric"><div class="lbl">UPTIME</div><div class="val"><span id="m-up">00:00</span></div></div>
+        <div class="metric"><div class="lbl">PACKETS</div><div class="val"><span id="m-pkt">0</span></div></div>
+      </div>
+
+      <div class="checks" id="checks" style="margin-top:14px"></div>
+    </div>
+
+  </div>
+
+  <footer>
+    <span>© FAKE-CO INDUSTRIES // NOT A REAL TOOL // FOR PIPELINE VERIFICATION ONLY</span>
+    <span class="blink">█ READY</span>
+  </footer>
+
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h2>★ ALL SYSTEMS GO ★</h2>
+    <p id="modal-msg">If you can see this, the deployment pipeline, asset bundling, and DOM rendering are all functioning. Tell the team this thing actually shipped.</p>
+    <button class="btn" onclick="document.getElementById('modal').classList.remove('show')">ACKNOWLEDGE</button>
+  </div>
+</div>
+
+<script>
+  // ------- INIT -------
+  const sessionId = Math.random().toString(36).slice(2, 10).toUpperCase();
+  document.getElementById('session-id').textContent = sessionId;
+
+  const services = [
+    { id: 'auth-svc',     name: 'AUTH-SERVICE',     base: 42 },
+    { id: 'db-primary',   name: 'DB-PRIMARY',       base: 18 },
+    { id: 'db-replica',   name: 'DB-REPLICA-EAST',  base: 67 },
+    { id: 'cache-redis',  name: 'CACHE-LAYER',      base: 4  },
+    { id: 'queue-msg',    name: 'MESSAGE-QUEUE',    base: 22 },
+    { id: 'cdn-edge',     name: 'CDN-EDGE',         base: 11 },
+    { id: 'webhook-out',  name: 'WEBHOOK-EGRESS',   base: 89 },
+    { id: 'flux-cap',     name: 'FLUX-CAPACITOR',   base: 121 },
+  ];
+
+  const checksEl = document.getElementById('checks');
+  services.forEach(s => {
+    const row = document.createElement('div');
+    row.className = 'check';
+    row.dataset.status = 'pending';
+    row.dataset.id = s.id;
+    row.innerHTML = `
+      <span class="name">▸ ${s.name}</span>
+      <span class="latency">— ms</span>
+      <span class="badge">PENDING</span>
+    `;
+    checksEl.appendChild(row);
+  });
+
+  // ------- LOG -------
+  const logEl = document.getElementById('log');
+  const ts = () => {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}.${String(d.getMilliseconds()).padStart(3,'0')}`;
+  };
+  const log = (msg, level = 'info') => {
+    const line = document.createElement('div');
+    line.className = `log-line ${level}`;
+    const lvlChar = { info: '·', ok: '✓', err: '✗', warn: '!', weird: '◈' }[level] || '·';
+    line.innerHTML = `<span class="ts">${ts()}</span><span class="lvl">${lvlChar}</span><span class="msg">${msg}</span>`;
+    logEl.appendChild(line);
+    logEl.scrollTop = logEl.scrollHeight;
+  };
+
+  // Boot sequence
+  log('boot sequence initiated', 'info');
+  log(`session ${sessionId} acquired`, 'ok');
+  log('awaiting operator command...', 'info');
+
+  // ------- METRICS -------
+  let packetCount = 0;
+  let startTime = Date.now();
+  let lastLatency = 0;
+
+  setInterval(() => {
+    const s = Math.floor((Date.now() - startTime) / 1000);
+    const mm = String(Math.floor(s / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    document.getElementById('m-up').textContent = `${mm}:${ss}`;
+  }, 1000);
+
+  const updateMetrics = (lat) => {
+    packetCount++;
+    lastLatency = lat;
+    document.getElementById('m-lat').textContent = lat;
+    document.getElementById('m-pkt').textContent = packetCount;
+  };
+
+  // ------- SIGNAL CANVAS -------
+  const canvas = document.getElementById('signal');
+  const ctx = canvas.getContext('2d');
+  let signalData = new Array(120).fill(0.5);
+
+  const resizeCanvas = () => {
+    const r = canvas.getBoundingClientRect();
+    canvas.width = r.width * window.devicePixelRatio;
+    canvas.height = r.height * window.devicePixelRatio;
+    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  };
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  let signalAmp = 0.15;
+  const drawSignal = () => {
+    const w = canvas.width / window.devicePixelRatio;
+    const h = canvas.height / window.devicePixelRatio;
+    ctx.clearRect(0, 0, w, h);
+
+    // Glow trace
+    ctx.strokeStyle = '#6eff8c';
+    ctx.lineWidth = 1.5;
+    ctx.shadowColor = '#6eff8c';
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    signalData.forEach((v, i) => {
+      const x = (i / (signalData.length - 1)) * w;
+      const y = h / 2 + (v - 0.5) * h * 0.7;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Center line
+    ctx.strokeStyle = 'rgba(58, 166, 83, 0.3)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 5]);
+    ctx.beginPath();
+    ctx.moveTo(0, h / 2);
+    ctx.lineTo(w, h / 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  };
+
+  setInterval(() => {
+    signalData.shift();
+    const noise = (Math.random() - 0.5) * signalAmp;
+    const wave = Math.sin(Date.now() / 200) * 0.08;
+    signalData.push(0.5 + noise + wave);
+    drawSignal();
+  }, 50);
+
+  // ------- ACTIONS -------
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const rand = (min, max) => Math.floor(Math.random() * (max - min) + min);
+
+  const updateCheckCount = () => {
+    const ok = document.querySelectorAll('.check[data-status="ok"]').length;
+    document.getElementById('check-count').textContent = `${ok} / ${services.length} OK`;
+  };
+
+  const probeService = async (svc, isChaos = false) => {
+    const row = document.querySelector(`.check[data-id="${svc.id}"]`);
+    row.dataset.status = 'probing';
+    row.querySelector('.badge').textContent = 'PROBING';
+    row.querySelector('.latency').textContent = '... ms';
+
+    log(`→ probing ${svc.name}`, 'info');
+    signalAmp = 0.4;
+    await sleep(rand(180, 520));
+
+    let lat = svc.base + rand(-8, 22);
+    let outcome;
+
+    if (isChaos && Math.random() < 0.45) {
+      outcome = Math.random() < 0.5 ? 'fail' : 'warn';
+    } else if (svc.id === 'flux-cap') {
+      outcome = Math.random() < 0.7 ? 'warn' : 'ok';
+    } else {
+      outcome = Math.random() < 0.92 ? 'ok' : 'warn';
+    }
+
+    if (outcome === 'fail') {
+      lat = rand(2000, 5000);
+      row.querySelector('.badge').textContent = 'FAIL';
+      log(`✗ ${svc.name} unreachable :: timeout after ${lat}ms`, 'err');
+    } else if (outcome === 'warn') {
+      lat = svc.base + rand(40, 120);
+      row.querySelector('.badge').textContent = 'DEGRADED';
+      log(`! ${svc.name} responded slow :: ${lat}ms`, 'warn');
+    } else {
+      row.querySelector('.badge').textContent = 'OK';
+      log(`✓ ${svc.name} :: ${lat}ms`, 'ok');
+    }
+
+    row.dataset.status = outcome;
+    row.querySelector('.latency').textContent = `${lat} ms`;
+    updateMetrics(lat);
+    updateCheckCount();
+    signalAmp = 0.15;
+  };
+
+  const resetChecks = () => {
+    document.querySelectorAll('.check').forEach(r => {
+      r.dataset.status = 'pending';
+      r.querySelector('.badge').textContent = 'PENDING';
+      r.querySelector('.latency').textContent = '— ms';
+    });
+    updateCheckCount();
+  };
+
+  let running = false;
+  const runFull = async (isChaos = false) => {
+    if (running) return;
+    running = true;
+    resetChecks();
+    log(isChaos ? '☢ chaos mode engaged // expect anomalies' : 'initiating full pulse check', isChaos ? 'weird' : 'info');
+    document.getElementById('overall-status').textContent = 'PROBING...';
+
+    for (const svc of services) {
+      await probeService(svc, isChaos);
+      await sleep(120);
+    }
+
+    const failed = document.querySelectorAll('.check[data-status="fail"]').length;
+    const warned = document.querySelectorAll('.check[data-status="warn"]').length;
+    const okCount = services.length - failed - warned;
+
+    let summary, statusLevel;
+    if (failed === 0 && warned === 0) {
+      summary = 'ALL SYSTEMS GO';
+      statusLevel = 'ok';
+      log(`✓ pulse complete :: ${okCount}/${services.length} green`, 'ok');
+      showSuccessModal();
+    } else if (failed === 0) {
+      summary = 'DEGRADED';
+      statusLevel = 'warn';
+      log(`! pulse complete :: ${warned} services degraded`, 'warn');
+    } else {
+      summary = 'FAILURES DETECTED';
+      statusLevel = 'err';
+      log(`✗ pulse complete :: ${failed} failures, ${warned} degraded`, 'err');
+    }
+
+    document.getElementById('overall-status').textContent = summary;
+    running = false;
+  };
+
+  const quickPing = async () => {
+    if (running) return;
+    running = true;
+    log('⚡ quick ping :: probing first 3 services', 'info');
+    for (const svc of services.slice(0, 3)) {
+      await probeService(svc, false);
+      await sleep(80);
+    }
+    log('⚡ quick ping complete', 'ok');
+    running = false;
+  };
+
+  const showSuccessModal = () => {
+    const msg = [
+      "If you can see this, the deployment pipeline, asset bundling, and DOM rendering are all functioning. Tell the team this thing actually shipped.",
+      "Pipeline confirmed end-to-end. Now go merge something before someone notices you're testing with a fake tool.",
+      "Eight green lights, zero red flags. The plumbing works. Time to build the real thing.",
+      "Every check passed. Either your infrastructure is solid or this tool is lying. (It's not lying. Probably.)",
+    ];
+    document.getElementById('modal-msg').textContent = msg[rand(0, msg.length)];
+    document.getElementById('modal').classList.add('show');
+  };
+
+  // ------- WIRE UP -------
+  document.getElementById('run-btn').addEventListener('click', () => runFull(false));
+  document.getElementById('quick-btn').addEventListener('click', quickPing);
+  document.getElementById('chaos-btn').addEventListener('click', () => runFull(true));
+  document.getElementById('clear-btn').addEventListener('click', () => {
+    logEl.innerHTML = '';
+    log('log cleared by operator', 'info');
+    resetChecks();
+    document.getElementById('overall-status').textContent = 'SYSTEM NOMINAL';
+  });
+
+  // Konami-ish easter egg: type "PING" anywhere
+  let buffer = '';
+  window.addEventListener('keydown', (e) => {
+    buffer = (buffer + e.key.toUpperCase()).slice(-4);
+    if (buffer === 'PING') {
+      log('◈ secret command :: PING acknowledged', 'weird');
+      log('◈ the developer who built this says hi', 'weird');
+      buffer = '';
+    }
+  });
+
+</script>
+
+</body>
+</html>
